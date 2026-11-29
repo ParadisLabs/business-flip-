@@ -23,8 +23,8 @@ concurrency:
 jobs:
   run:
     # Scheduled Apify scans stay paused until the operator explicitly enables
-    # FLIP_SCHEDULING_ENABLED. Manual workflow_dispatch remains available.
-    if: github.event_name == 'workflow_dispatch' || vars.FLIP_SCHEDULING_ENABLED == 'true'
+    # FLIP_SCHEDULE_APPROVED. Manual workflow_dispatch remains available.
+    if: github.event_name == 'workflow_dispatch' || vars.FLIP_SCHEDULE_APPROVED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
