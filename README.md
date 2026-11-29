@@ -28,8 +28,10 @@
 | 📤 POSTED | waits on buyer lead | follow-up reminder on your listing |
 | `/won <price>` or `/lost` | closes deal | outcome logged → flips P&L in digest |
 
-Buttons register on the next 15-min poll. Discovery scan runs once/day inside
-those runs (Apify budget guard — 800 listings/month cap, warn at 80%).
+Buttons register on the next poll. The unattended 15-minute schedule is paused
+by default; enable the repository variable `FLIP_SCHEDULING_ENABLED=true` only
+after approving the Apify budget. Manual workflow dispatch remains available.
+Discovery runs once/day inside each enabled scan (800 listings/month cap, warn at 80%).
 
 ## Files
 
@@ -39,7 +41,7 @@ those runs (Apify budget guard — 800 listings/month cap, warn at 80%).
 | `watches.json` | Your hunts: term, FB search URL, max price, result cap |
 | `comps.json` | Real sold/asking prices per watch — YOU keep fresh |
 | `data/state.json` | Seen listings, deal statuses, Telegram offset, usage counter |
-| `.github/workflows/flip.yml` | 15-min poll runs; discovery gated to once daily |
+| `.github/workflows/flip.yml` | 15-min poll, disabled by default; discovery gated to once daily |
 
 ## Setup from zero
 
@@ -52,7 +54,8 @@ those runs (Apify budget guard — 800 listings/month cap, warn at 80%).
    - `TELEGRAM_CHAT_ID` — your chat id (numeric)
    - `APIFY_TOKEN` — apify.com → Settings → API & Integrations
    - `HUB_URL` — OpsHub `.convex.site` URL
-   - `HUB_WEBHOOK_SECRET` — same secret as OpsHub
+   - `HUB_FETCH_URL` — OpsHub `/flipwatches` endpoint (no token query parameter required)
+   - `HUB_WEBHOOK_SECRET` — same secret as OpsHub; sent in `x-ops-hub-token` for watch reads and HMAC for events
 5. Edit `watches.json` → Actions → Flip Broker → Run workflow (manual first)
 
 ## Budget rules (Apify free = $5/month credit)

@@ -22,6 +22,9 @@ concurrency:
 
 jobs:
   run:
+    # Scheduled Apify scans stay paused until the operator explicitly enables
+    # FLIP_SCHEDULING_ENABLED. Manual workflow_dispatch remains available.
+    if: github.event_name == 'workflow_dispatch' || vars.FLIP_SCHEDULING_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -55,6 +58,7 @@ jobs:
           git commit -m "state update [skip ci]" || true
           ok=0
           for i in 1 2 3; do
+            echo "push attempt $i/3"
             if git push; then ok=1; break; fi
             git pull --rebase -X theirs --autostash origin main || (git rebase --abort || true)
             sleep 5
