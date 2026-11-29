@@ -22,6 +22,21 @@ class FlipDiscoveryRetryTests(unittest.TestCase):
             {"id": "watch-b", "query": "console", "city": "miami", "max_price": 500, "results_cap": 2},
         ]
 
+    @patch.dict(os.environ, {
+        "HUB_FETCH_URL": "https://example.invalid/flipwatches?token=legacy-secret&source=hub",
+        "HUB_WEBHOOK_SECRET": "current-hub-secret",
+    }, clear=False)
+    @patch("flip_broker.http_json", return_value={"watches": [{
+        "watchId": "watch-1", "query": "camera", "city": "nicosia",
+    }]})
+    def test_hub_watch_fetch_moves_auth_from_query_to_header(self, http):
+        watches = flip_broker.load_hub_watches()
+        self.assertEqual(len(watches), 1)
+        args, kwargs = http.call_args
+        self.assertEqual(args[0], "https://example.invalid/flipwatches?source=hub")
+        self.assertEqual(kwargs["headers"]["x-ops-hub-token"], "current-hub-secret")
+        self.assertNotIn("legacy-secret", args[0])
+
     @patch.dict(os.environ, {"HUB_FETCH_URL": "https://example.invalid/watches"}, clear=False)
     @patch("flip_broker.http_json", return_value={"watches": []})
     def test_empty_hub_watch_list_requests_file_fallback(self, _http):
