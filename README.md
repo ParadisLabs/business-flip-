@@ -29,7 +29,7 @@
 | `/won <price>` or `/lost` | closes deal | outcome logged → flips P&L in digest |
 
 Buttons register on the next poll. The unattended 15-minute schedule is paused
-by default; enable the repository variable `FLIP_SCHEDULING_ENABLED=true` only
+by default; enable the repository variable `FLIP_SCHEDULE_APPROVED=true` only
 after approving the Apify budget. Manual workflow dispatch remains available.
 Discovery runs once/day inside each enabled scan (800 listings/month cap, warn at 80%).
 
