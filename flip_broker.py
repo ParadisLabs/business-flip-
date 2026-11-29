@@ -142,10 +142,20 @@ def save_state(s):
 # ---------------- hunt list: OpsHub first, file fallback ----------------
 def load_hub_watches():
     url = os.environ.get("HUB_FETCH_URL", "").strip()
-    if not url:
+    secret = os.environ.get("HUB_WEBHOOK_SECRET", "").strip()
+    if not url or not secret:
         return None
     try:
-        resp = http_json(url, timeout=15)
+        # Older HUB_FETCH_URL values may include a token query parameter.
+        # Strip it before the request; authenticate only with a header.
+        parsed = urllib.parse.urlsplit(url)
+        safe_query = [(k, v) for k, v in urllib.parse.parse_qsl(parsed.query)
+                      if k.lower() != "token"]
+        safe_url = urllib.parse.urlunsplit((
+            parsed.scheme, parsed.netloc, parsed.path,
+            urllib.parse.urlencode(safe_query), parsed.fragment))
+        headers = {**UA, "x-ops-hub-token": secret}
+        resp = http_json(safe_url, headers=headers, timeout=15)
         ws = resp.get("watches", []) if isinstance(resp, dict) else []
         out = []
         for w in ws:
