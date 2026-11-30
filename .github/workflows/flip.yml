@@ -68,6 +68,7 @@ jobs:
           HUB_FETCH_URL: ${{ secrets.HUB_FETCH_URL }}
           FLIP_FORCE_DISCOVERY: ${{ inputs.force_discovery }}
           FLIP_LEGACY_TELEGRAM_POLLING: "false"
+          FLIP_DISPATCH_PAYLOAD: ${{ toJson(github.event.client_payload) }}
           FLIP_MAX_ACTIVE: ${{ inputs.max_active }}
           HUB_WEBHOOK_SECRET: ${{ secrets.HUB_WEBHOOK_SECRET }}
 
