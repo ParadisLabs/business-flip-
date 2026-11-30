@@ -24,7 +24,7 @@ class Chain(unittest.TestCase):
         self.sent = []
         self.hub = []
         fb.tg_send = lambda text, buttons=None: self.sent.append((text, buttons))
-        fb.hub_emit = lambda kind, did, payload: self.hub.append((kind, did, payload))
+        fb.hub_emit = lambda kind, did, payload: (self.hub.append((kind, did, payload)) or True)
         # Pricing/card tests must not depend on the live comps.json freshness
         # window. Use a fixed, explicitly test-only comp set; the separate
         # config-integrity test still checks the real comps file structure.
@@ -159,6 +159,31 @@ class Chain(unittest.TestCase):
         fb.process_listing(state, w, p)
         self.assertEqual(len(self.sent), 1, "duplicate listing re-carded")
         self.assertEqual(state["deals"]["listing-abc"]["status"], "contacted")
+
+    def test_saved_deals_backfill_once_and_follow_status_changes(self):
+        state = {"deals": {
+            "found-1": {"watch": "ps5", "title": "PS5", "asking": 300, "status": "found"},
+            "contacted-1": {"watch": "mac", "title": "MacBook", "asking": 250, "status": "contacted"},
+            "won-1": {"watch": "xbox", "title": "Xbox", "asking": 200, "status": "won", "won_price": 280},
+        }}
+        fb.hub_sync_deals(state)
+        self.assertEqual([x[0] for x in self.hub], [
+            "flip.deal_found", "flip.deal_found", "flip.status_changed",
+            "flip.deal_found", "flip.deal_closed",
+        ])
+        self.assertTrue(state["deals"]["found-1"]["_hub_found_synced"])
+        self.assertEqual(state["deals"]["contacted-1"]["_hub_status_synced"], "contacted")
+        self.assertEqual(state["deals"]["won-1"]["_hub_status_synced"], "won")
+
+        before = len(self.hub)
+        fb.hub_sync_deals(state)
+        self.assertEqual(len(self.hub), before, "successful backfill must be idempotent")
+
+        state["deals"]["contacted-1"]["status"] = "posted"
+        fb.hub_sync_deals(state)
+        self.assertEqual(self.hub[-1][0], "flip.status_changed")
+        self.assertEqual(self.hub[-1][2]["status"], "posted")
+        self.assertEqual(state["deals"]["contacted-1"]["_hub_status_synced"], "posted")
 
     def test_over_budget_listing_is_ignored(self):
         w = {"id": "playstation-5-miami", "max_price": 100}
