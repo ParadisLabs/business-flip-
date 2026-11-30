@@ -446,8 +446,13 @@ def set_status(state, did, status):
     return True
 
 def handle_hub_dispatch(state, payload):
-    """Apply an authenticated OpsHub-relayed deal button without Telegram polling."""
-    if not isinstance(payload, dict) or payload.get("action") != "deal_status":
+    """Apply an authenticated OpsHub action without Telegram polling."""
+    if not isinstance(payload, dict):
+        return False
+    if payload.get("action") == "sync_deals":
+        print("[hub] accepted no-discovery saved-deal sync")
+        return True
+    if payload.get("action") != "deal_status":
         return False
     deal_id = str(payload.get("deal_id") or "").strip()
     action = str(payload.get("status") or "").lower()
