@@ -151,7 +151,18 @@ def load_hub_watches():
     if not url:
         return None
     try:
-        resp = http_json(url, timeout=15)
+        # Move legacy query-string credentials into a header and remove them
+        # from the URL so they cannot leak into logs or proxy histories.
+        secret = os.environ.get("HUB_WEBHOOK_SECRET", "").strip()
+        parts = urllib.parse.urlsplit(url)
+        query = [(k, v) for k, v in urllib.parse.parse_qsl(parts.query, keep_blank_values=True)
+                 if k.lower() != "token"]
+        safe_url = urllib.parse.urlunsplit((parts.scheme, parts.netloc, parts.path,
+                                             urllib.parse.urlencode(query), parts.fragment))
+        headers = dict(UA)
+        if secret:
+            headers["x-ops-hub-token"] = secret
+        resp = http_json(safe_url, headers=headers, timeout=15)
         ws = resp.get("watches", []) if isinstance(resp, dict) else []
         out = []
         for w in ws:
