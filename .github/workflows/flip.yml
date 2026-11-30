@@ -1,8 +1,12 @@
 name: Flip Broker
 
 on:
+  pull_request:
+    branches: [main]
   schedule:
     - cron: "*/15 * * * *"
+  repository_dispatch:
+    types: [opshub.flip]
   workflow_dispatch:
     inputs:
       force_discovery:
@@ -21,10 +25,23 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax check
+        run: python3 -m py_compile flip_broker.py
+      - name: Test discovery, pricing and dedupe chain
+        run: python3 -m unittest discover -s tests -v
+
   run:
-    # Scheduled Apify scans stay paused until the operator explicitly enables
-    # FLIP_SCHEDULE_APPROVED. Manual workflow_dispatch remains available.
-    if: github.event_name == 'workflow_dispatch' || vars.FLIP_SCHEDULE_APPROVED == 'true'
+    if: github.event_name != 'pull_request' && (github.event_name != 'schedule' || vars.FLIP_SCHEDULE_APPROVED == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -40,12 +57,18 @@ jobs:
       - name: Flip Broker run (poll + daily discovery)
         run: python3 flip_broker.py
         env:
-          FLIP_TG_TOKEN: ${{ secrets.FLIP_TG_TOKEN }}
+          FLIP_TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+          EBAY_MARKETPLACE_ID: ${{ vars.EBAY_MARKETPLACE_ID }}
+          EBAY_CURRENCY: ${{ vars.EBAY_CURRENCY }}
           HUB_URL: ${{ secrets.HUB_URL }}
           HUB_FETCH_URL: ${{ secrets.HUB_FETCH_URL }}
           FLIP_FORCE_DISCOVERY: ${{ inputs.force_discovery }}
+          FLIP_LEGACY_TELEGRAM_POLLING: "false"
+          FLIP_DISPATCH_PAYLOAD: ${{ toJson(github.event.client_payload) }}
           FLIP_MAX_ACTIVE: ${{ inputs.max_active }}
           HUB_WEBHOOK_SECRET: ${{ secrets.HUB_WEBHOOK_SECRET }}
 
@@ -57,8 +80,8 @@ jobs:
           if git diff --staged --quiet; then echo "no state changes"; exit 0; fi
           git commit -m "state update [skip ci]" || true
           ok=0
-          for i in 1 2 3; do
-            echo "push attempt $i/3"
+          for attempt in 1 2 3; do
+            echo "push attempt ${attempt}/3"
             if git push; then ok=1; break; fi
             git pull --rebase -X theirs --autostash origin main || (git rebase --abort || true)
             sleep 5
