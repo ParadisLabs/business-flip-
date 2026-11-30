@@ -782,12 +782,15 @@ def discovery(state, watches, force=False):
 # ---------------- main ----------------
 def main():
     state = load_state()
-    for u in tg_get_updates(state["tg_offset"]):
-        state["tg_offset"] = int(u.get("update_id", state["tg_offset"])) + 1
-        if "callback_query" in u:
-            handle_callback(state, u["callback_query"])
-        elif "message" in u:
-            handle_command(state, u["message"])
+    # OpsHub owns the single Telegram webhook. Legacy long-polling is opt-in
+    # only and stays disabled in the shared-bot production workflow.
+    if os.environ.get("FLIP_LEGACY_TELEGRAM_POLLING", "false").strip().lower() in ("1", "true", "yes"):
+        for u in tg_get_updates(state["tg_offset"]):
+            state["tg_offset"] = int(u.get("update_id", state["tg_offset"])) + 1
+            if "callback_query" in u:
+                handle_callback(state, u["callback_query"])
+            elif "message" in u:
+                handle_command(state, u["message"])
     watches = load_hub_watches()
     if watches is None:
         watches = load_json(WATCHES_PATH, {}).get("watches", [])
