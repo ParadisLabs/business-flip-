@@ -268,12 +268,18 @@ def deal_buttons(did):
 
 # ---------------- OpsHub events ----------------
 def hub_emit(ev_type, deal_id, payload):
+    """Send one idempotent event to OpsHub; return True only after 2xx."""
     url = os.environ.get("HUB_URL", "").strip()
     secret = os.environ.get("HUB_WEBHOOK_SECRET", "").strip()
     if not url or not secret:
-        return
+        return False
+    kind = ev_type.split(".")[1]
+    state = str(payload.get("status") or "")
+    suffix = "found" if ev_type == "flip.deal_found" else kind
+    if state:
+        suffix += "-" + re.sub(r"[^a-z0-9_-]", "", state.lower())
     ev = {"schema_version": 1,
-          "event_id": f"flip-{deal_id}-{ev_type.split('.')[1]}",
+          "event_id": f"flip-{deal_id}-{suffix}",
           "type": ev_type, "source": "flip", "occurred_at": int(time.time())}
     ev.update(payload)
     try:
@@ -285,8 +291,40 @@ def hub_emit(ev_type, deal_id, payload):
                      "x-hub-signature-256": "sha256=" + mac.hexdigest()})
         with urllib.request.urlopen(req, timeout=15) as r:
             print(f"[hub] {ev_type} -> {r.status}")
+            return 200 <= r.status < 300
     except Exception as e:
         print(f"[hub] {ev_type} failed (non-fatal): {e}")
+        return False
+
+
+def hub_sync_deals(state):
+    """Backfill saved deals once, and retry incomplete syncs on later runs."""
+    for deal_id, deal in (state.get("deals") or {}).items():
+        base = {
+            "deal_id": deal_id,
+            "watch_id": deal.get("watch"),
+            "title": deal.get("title", ""),
+            "asking": deal.get("asking"),
+        }
+        if not deal.get("_hub_found_synced"):
+            if hub_emit("flip.deal_found", deal_id, base):
+                deal["_hub_found_synced"] = True
+
+        status = str(deal.get("status") or "found").lower()
+        if status == "found":
+            continue
+        if status in ("won", "lost"):
+            event_type = "flip.deal_closed"
+        elif status in ("taken", "contacted", "posted"):
+            event_type = "flip.status_changed"
+        else:
+            continue
+        if deal.get("_hub_status_synced") != status:
+            payload = {**base, "status": status}
+            if event_type == "flip.deal_closed":
+                payload["price"] = deal.get("won_price")
+            if hub_emit(event_type, deal_id, payload):
+                deal["_hub_status_synced"] = status
 
 # ---------------- deal statuses ----------------
 NEXT = {
@@ -613,6 +651,9 @@ def main():
     if watches:
         force = os.environ.get("FLIP_FORCE_DISCOVERY", "").strip().lower() in ("1", "true", "yes")
         discovery(state, watches, force)
+    # The hub event ledger is authoritative for the dashboard. Backfill deals
+    # already in state.json and retry any sync that previously failed.
+    hub_sync_deals(state)
     save_state(state)
     print(f"[done] seen={len(state['seen'])} deals={len(state['deals'])} "
           f"usage={state['usage']['fetched']}/{int(MONTHLY_CAP)}")
