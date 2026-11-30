@@ -1,0 +1,53 @@
+name: OpsHub saved-deal backfill
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/opshub-backfill.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: opshub-saved-deal-backfill
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      HUB_URL: ${{ secrets.HUB_URL }}
+      HUB_WEBHOOK_SECRET: ${{ secrets.HUB_WEBHOOK_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate the engine and its tests
+        run: |
+          python -m py_compile flip_broker.py
+          python -m unittest discover -s tests -v
+      - name: Backfill saved deals only
+        run: |
+          python - <<'PY'
+          import flip_broker as fb
+          state = fb.load_state()
+          before = len(state.get("deals") or {})
+          fb.hub_sync_deals(state)
+          fb.save_state(state)
+          print(f"OpsHub backfill attempted for {before} saved deals.")
+          PY
+      - name: Persist idempotency markers
+        run: |
+          git config user.name "flip-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/state.json
+          if git diff --cached --quiet; then
+            echo "No new sync markers; state is already up to date."
+            exit 0
+          fi
+          git commit -m "sync saved deal markers to OpsHub [skip ci]"
+          git push origin HEAD:main
