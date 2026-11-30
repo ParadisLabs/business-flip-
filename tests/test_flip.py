@@ -256,6 +256,22 @@ class Chain(unittest.TestCase):
             fb.apify_search = original
         self.assertEqual(calls, [2])
 
+    def test_opshub_relayed_deal_button_updates_state_without_polling(self):
+        state = {"deals": {
+            "deal-1": {"watch": "ps5", "title": "PS5", "asking": 300, "status": "found"}
+        }}
+        changed = fb.handle_hub_dispatch(state, {
+            "action": "deal_status", "deal_id": "deal-1", "status": "contacted"
+        })
+        self.assertTrue(changed)
+        self.assertEqual(state["deals"]["deal-1"]["status"], "contacted")
+        self.assertFalse(fb.handle_hub_dispatch(state, {
+            "action": "deal_status", "deal_id": "missing", "status": "posted"
+        }))
+        self.assertFalse(fb.handle_hub_dispatch(state, {
+            "action": "deal_status", "deal_id": "deal-1", "status": "buy"
+        }))
+
     def test_saved_deals_backfill_once_and_follow_status_changes(self):
         state = {"deals": {
             "found-1": {"watch": "ps5", "title": "PS5", "asking": 300, "status": "found"},
