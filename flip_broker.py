@@ -305,6 +305,8 @@ def hub_sync_deals(state):
             "watch_id": deal.get("watch"),
             "title": deal.get("title", ""),
             "asking": deal.get("asking"),
+            # Preserve original age; a backfill must not make an old deal look new.
+            "occurred_at": int(deal.get("updated_ts") or deal.get("opened_ts") or time.time()),
         }
         if not deal.get("_hub_found_synced"):
             if hub_emit("flip.deal_found", deal_id, base):
