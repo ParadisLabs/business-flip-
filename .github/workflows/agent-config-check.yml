@@ -1,0 +1,53 @@
+name: Agent configuration checks
+
+on:
+  pull_request:
+    paths:
+      - ".mcp.json"
+      - ".claude/agents/**"
+      - ".github/workflows/agent-config-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - ".mcp.json"
+      - ".claude/agents/**"
+      - ".github/workflows/agent-config-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate remote MCP configuration
+        run: python -m json.tool .mcp.json > /dev/null
+      - name: Validate specialist agent metadata and read-only boundaries
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+
+          agents = sorted(Path(".claude/agents").glob("*.md"))
+          if len(agents) < 2:
+              raise SystemExit(f"Expected at least 2 specialist agents, found {len(agents)}")
+          for path in agents:
+              text = path.read_text(encoding="utf-8")
+              if not text.startswith("---\n"):
+                  raise SystemExit(f"{path}: missing YAML frontmatter")
+              parts = text.split("---", 2)
+              if len(parts) != 3:
+                  raise SystemExit(f"{path}: malformed frontmatter")
+              header = parts[1]
+              for key in ("name", "description", "tools"):
+                  if not re.search(rf"(?m)^{key}:\s*.+$", header):
+                      raise SystemExit(f"{path}: missing {key}")
+              tools = re.search(r"(?m)^tools:\s*(.+)$", header).group(1)
+              if any(tool in tools for tool in ("Bash", "Write", "Edit")):
+                  raise SystemExit(f"{path}: agent tools must remain read-only")
+          print(f"Validated {len(agents)} read-only specialist agents")
+          PY
