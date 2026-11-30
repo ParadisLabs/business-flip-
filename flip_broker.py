@@ -434,6 +434,22 @@ def set_status(state, did, status):
               "title": d.get("title", ""), "asking": d.get("asking")})
     return True
 
+def handle_hub_dispatch(state, payload):
+    """Apply an authenticated OpsHub-relayed deal button without Telegram polling."""
+    if not isinstance(payload, dict) or payload.get("action") != "deal_status":
+        return False
+    deal_id = str(payload.get("deal_id") or "").strip()
+    action = str(payload.get("status") or "").lower()
+    status = {"take": "taken", "contacted": "contacted", "posted": "posted",
+              "taken": "taken"}.get(action)
+    if not deal_id or not status or deal_id not in (state.get("deals") or {}):
+        print("[hub] ignored invalid or unknown deal action")
+        return False
+    changed = set_status(state, deal_id, status)
+    print(f"[hub] deal {deal_id}: {status} ({'updated' if changed else 'already set'})")
+    return changed
+
+
 def handle_callback(state, cb):
     chat = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
     m = re.match(r"T\|(take|contacted|posted):(.+)", str(cb.get("data", "")))
@@ -782,6 +798,11 @@ def discovery(state, watches, force=False):
 # ---------------- main ----------------
 def main():
     state = load_state()
+    try:
+        dispatch_payload = json.loads(os.environ.get("FLIP_DISPATCH_PAYLOAD", "{}") or "{}")
+    except (TypeError, ValueError):
+        dispatch_payload = {}
+    handle_hub_dispatch(state, dispatch_payload)
     # OpsHub owns the single Telegram webhook. Legacy long-polling is opt-in
     # only and stays disabled in the shared-bot production workflow.
     if os.environ.get("FLIP_LEGACY_TELEGRAM_POLLING", "false").strip().lower() in ("1", "true", "yes"):
