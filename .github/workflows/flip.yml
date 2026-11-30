@@ -80,7 +80,8 @@ jobs:
           if git diff --staged --quiet; then echo "no state changes"; exit 0; fi
           git commit -m "state update [skip ci]" || true
           ok=0
-          for i in 1 2 3; do
+          for attempt in 1 2 3; do
+            echo "push attempt ${attempt}/3"
             if git push; then ok=1; break; fi
             git pull --rebase -X theirs --autostash origin main || (git rebase --abort || true)
             sleep 5
