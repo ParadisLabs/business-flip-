@@ -1,6 +1,13 @@
 name: Flip Broker regression tests
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "flip_broker.py"
+      - "tests/**"
+      - ".github/workflows/tests.yml"
+      - ".github/workflows/flip.yml"
   pull_request:
     paths:
       - "flip_broker.py"
