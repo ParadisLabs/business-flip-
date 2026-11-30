@@ -814,6 +814,7 @@ def main():
     except (TypeError, ValueError):
         dispatch_payload = {}
     handle_hub_dispatch(state, dispatch_payload)
+    has_dispatch_action = isinstance(dispatch_payload, dict) and bool(dispatch_payload.get("action"))
     # OpsHub owns the single Telegram webhook. Legacy long-polling is opt-in
     # only and stays disabled in the shared-bot production workflow.
     if os.environ.get("FLIP_LEGACY_TELEGRAM_POLLING", "false").strip().lower() in ("1", "true", "yes"):
@@ -828,9 +829,11 @@ def main():
         watches = load_json(WATCHES_PATH, {}).get("watches", [])
         if watches:
             print(f"[file] using {len(watches)} watches.json watches")
-    if watches:
+    if watches and not has_dispatch_action:
         force = os.environ.get("FLIP_FORCE_DISCOVERY", "").strip().lower() in ("1", "true", "yes")
         discovery(state, watches, force)
+    elif has_dispatch_action:
+        print("[hub] action-only dispatch: skipping marketplace discovery")
     hub_sync_deals(state)
     save_state(state)
     print(f"[done] seen={len(state['seen'])} deals={len(state['deals'])} "
