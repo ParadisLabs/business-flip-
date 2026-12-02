@@ -5,6 +5,44 @@ from unittest.mock import patch
 import flip_broker
 
 
+class DiscoveryAuthorizationTests(unittest.TestCase):
+    def test_repository_dispatch_never_runs_discovery(self):
+        self.assertFalse(flip_broker.should_run_discovery(
+            "repository_dispatch", False, False, False, True
+        ))
+        self.assertFalse(flip_broker.should_run_discovery(
+            "repository_dispatch", True, True, True, True
+        ))
+
+    def test_manual_run_is_no_spend_by_default(self):
+        self.assertFalse(flip_broker.should_run_discovery(
+            "workflow_dispatch", False, False, False, False
+        ))
+
+    def test_manual_discovery_requires_explicit_opt_in(self):
+        self.assertTrue(flip_broker.should_run_discovery(
+            "workflow_dispatch", False, True, False, False
+        ))
+        self.assertTrue(flip_broker.should_run_discovery(
+            "workflow_dispatch", False, False, True, False
+        ))
+
+    def test_schedule_requires_separate_approval(self):
+        self.assertFalse(flip_broker.should_run_discovery(
+            "schedule", False, True, True, False
+        ))
+        self.assertTrue(flip_broker.should_run_discovery(
+            "schedule", False, False, False, True
+        ))
+
+    def test_validation_events_never_run_discovery(self):
+        for event in ("push", "pull_request", "workflow_run", ""):
+            with self.subTest(event=event):
+                self.assertFalse(flip_broker.should_run_discovery(
+                    event, False, True, True, True
+                ))
+
+
 class FlipDiscoveryRetryTests(unittest.TestCase):
     def make_state(self):
         return {
