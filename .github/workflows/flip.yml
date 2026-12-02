@@ -9,6 +9,10 @@ on:
     types: [opshub.flip]
   workflow_dispatch:
     inputs:
+      run_discovery:
+        description: "Run Marketplace discovery (may use Apify); off by default"
+        type: boolean
+        default: false
       force_discovery:
         description: "Ignore the once-daily discovery gate (spends Apify budget)"
         type: boolean
@@ -66,7 +70,9 @@ jobs:
           EBAY_CURRENCY: ${{ vars.EBAY_CURRENCY }}
           HUB_URL: ${{ secrets.HUB_URL }}
           HUB_FETCH_URL: ${{ secrets.HUB_FETCH_URL }}
+          FLIP_RUN_DISCOVERY: ${{ inputs.run_discovery }}
           FLIP_FORCE_DISCOVERY: ${{ inputs.force_discovery }}
+          FLIP_SCHEDULE_APPROVED: ${{ vars.FLIP_SCHEDULE_APPROVED }}
           FLIP_LEGACY_TELEGRAM_POLLING: "false"
           FLIP_DISPATCH_PAYLOAD: ${{ toJson(github.event.client_payload) }}
           FLIP_MAX_ACTIVE: ${{ inputs.max_active }}

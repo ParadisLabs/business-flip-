@@ -36,6 +36,12 @@ disabled in the shared-bot workflow (`FLIP_LEGACY_TELEGRAM_POLLING=false`).
 The 15-minute scheduled workflow is separately gated by
 `FLIP_SCHEDULE_APPROVED=true`. When explicitly enabled, it polls and applies the
 once-daily per-watch Apify discovery guard (800 results/month, warning at 80%).
+Manual workflow runs skip Marketplace discovery by default. Set
+`run_discovery=true` to opt in to a normal scan, or
+`force_discovery=true` to deliberately bypass the once-daily guard. OpsHub
+repository-dispatch events are action-only; an empty or malformed dispatch never
+starts discovery. This keeps accidental dashboard/Telegram actions from using
+Apify credits.
 The request size is clamped to the remaining result allowance; failed watches
 remain eligible for retry. This is a result-count guard, not a dollar/CU spend
 cap: Apify actor pricing and free credits can change, so keep the schedule
