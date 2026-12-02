@@ -1,10 +1,10 @@
 # 🤝 Flip Broker
 
 > Finds underpriced listings on Facebook Marketplace, checks them against real
-> comps, and sends cards to its OWN Telegram bot with buttons: TAKEN / CONTACTED
-> / POSTED. You never buy inventory — you source deals: lock the seller, advertise,
-> find the buyer, collect the spread or fee. Runs free on GitHub Actions.
-> OpsHub watches every status change and manages your reminders.
+> comps, and sends cards through the shared Telegram bot. OpsHub owns the inbound
+> webhook and routes button actions back to this engine. You never buy inventory —
+> you source deals: lock the seller, advertise only with permission, find the buyer,
+> and collect an agreed spread or fee.
 
 ## The model
 
@@ -28,13 +28,18 @@
 | 📤 POSTED | waits on buyer lead | follow-up reminder on your listing |
 | `/won <price>` or `/lost` | closes deal | outcome logged → flips P&L in digest |
 
-Buttons register on the next 15-min poll. The persisted Telegram update offset
-is sent to Telegram so acknowledged updates are not repeatedly returned.
-Discovery scan runs once/day inside those runs (Apify result-request guard —
-800 results/month, warn at 80%). The request size is clamped to the remaining
-monthly allowance; failed scans leave the daily gate open for retry. This is a
-result-count guard, not a dollar/CU spend cap: set an Apify account spending
-limit in the Apify console because actor pricing varies by actor and usage.
+OpsHub receives Telegram button callbacks through its webhook and sends an
+action-only `opshub.flip` repository dispatch. The engine applies that action
+without running Marketplace discovery. The legacy `getUpdates` poller is
+disabled in the shared-bot workflow (`FLIP_LEGACY_TELEGRAM_POLLING=false`).
+
+The 15-minute scheduled workflow is separately gated by
+`FLIP_SCHEDULE_APPROVED=true`. When explicitly enabled, it polls and applies the
+once-daily per-watch Apify discovery guard (800 results/month, warning at 80%).
+The request size is clamped to the remaining result allowance; failed watches
+remain eligible for retry. This is a result-count guard, not a dollar/CU spend
+cap: Apify actor pricing and free credits can change, so keep the schedule
+disabled until an account spending limit and a zero-overage budget are in place.
 
 ## Files
 
@@ -44,28 +49,37 @@ limit in the Apify console because actor pricing varies by actor and usage.
 | `watches.json` | Your hunts: term, FB search URL, max price, result cap |
 | `comps.json` | Real sold/asking prices per watch — YOU keep fresh |
 | `data/state.json` | Seen listings, deal statuses, Telegram offset, usage counter |
-| `.github/workflows/flip.yml` | 15-min poll runs; discovery gated to once daily |
+| `.github/workflows/flip.yml` | 15-min schedule (approval-gated), manual and OpsHub action dispatch |
 
 ## Setup from zero
 
-1. Create repo, add all files
-2. **@BotFather → /newbot → copy token** (FlipBrokerBot, separate from OpsHub bot)
-3. Send the new bot any message → `getUpdates` → your chat ID
-   (can be the same as your OpsHub chat ID)
-4. Secrets (Settings → Secrets and variables → Actions):
-   - `FLIP_TG_TOKEN` — the FlipBrokerBot token
-   - `TELEGRAM_CHAT_ID` — your chat id (numeric)
-   - `APIFY_TOKEN` — apify.com → Settings → API & Integrations
-   - `HUB_URL` — OpsHub `.convex.site` URL
-   - `HUB_FETCH_URL` — `https://<your-convex-deployment>.convex.site/flipwatches?token=<TELEGRAM_WEBHOOK_SECRET>`; the query token must match OpsHub's Convex `TELEGRAM_WEBHOOK_SECRET` (not `HUB_WEBHOOK_SECRET`). A 403 means the URL/token pair is wrong; omit the secret only if you intentionally want local `watches.json` fallback.
-   - `HUB_WEBHOOK_SECRET` — same secret as OpsHub
-5. Edit `watches.json` → Actions → Flip Broker → Run workflow (manual first)
+1. Create the repo and add the project files.
+2. OpsHub owns the inbound Telegram webhook. Reuse the existing
+   `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` Actions secrets for outbound
+   notifications. Do not create a second bot or enable `getUpdates` polling;
+   the workflow explicitly sets `FLIP_LEGACY_TELEGRAM_POLLING=false`.
+3. Configure the existing Actions secrets:
+   - `TELEGRAM_BOT_TOKEN` — shared bot token for outbound messages
+   - `TELEGRAM_CHAT_ID` — operator chat ID
+   - `APIFY_TOKEN` — Apify API token (required only when discovery is run)
+   - `HUB_URL` — OpsHub Convex HTTP origin
+   - `HUB_FETCH_URL` — the same origin plus `/flipwatches`, with **no token query parameter**
+   - `HUB_WEBHOOK_SECRET` — the OpsHub shared key; the code sends it as
+     `x-ops-hub-token` for `/flipwatches` and as the signed ingest credential.
+     Never put this value in a URL or query string.
+4. Keep `FLIP_SCHEDULE_APPROVED` unset for the zero-spend default. Setting it
+   to `true` enables recurring 15-minute runs that may use Apify. Manual
+   `force_discovery` can bypass the daily guard and consume additional usage;
+   use it only deliberately, after checking the Apify account spend limit.
+5. Edit `watches.json` or manage watches through OpsHub. A manual run without
+   an action payload can perform discovery, so do not trigger it casually.
 
-## Budget rules (Apify free = $5/month credit)
+## Budget rules
 
-- Hard cap 800 results/month, split across watches (~26/day)
-- Also set a spending limit in Apify Settings → Billing
-- One discovery run/day until the data proves more is worth it
+- The engine caps Apify result usage at 800 results/month, split across watches.
+- Provider free credits and actor pricing can change; a result cap is not a dollar spend cap.
+- Set an Apify account spending limit and overage protection before any discovery run.
+- Keep `FLIP_SCHEDULE_APPROVED` unset by default. The project does not assume a paid monthly budget.
 
 ## Comps are the whole system
 

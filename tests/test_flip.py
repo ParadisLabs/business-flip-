@@ -244,7 +244,7 @@ class Chain(unittest.TestCase):
 
     def test_scan_clamps_actor_result_request_to_remaining_budget(self):
         state = {"last_discovery_date": None,
-                 "usage": {"month": "2026-11", "fetched": 798, "warned": False, "blocked": False},
+                 "usage": {"month": fb.datetime.now(fb.timezone.utc).strftime("%Y-%m"), "fetched": 798, "warned": False, "blocked": False},
                  "seen": {}, "deals": {}}
         calls = []
         original = fb.apify_search
