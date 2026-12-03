@@ -1,0 +1,67 @@
+name: Telegram bootstrap (secrets + probe)
+
+# One-off operational workflow: propagate the bot credentials this repository
+# already holds to ParadisLabs/opshub and report the bot's real webhook state.
+# It never prints the token; only provider-reported metadata.
+
+on:
+  push:
+    branches: [ops/**]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: telegram-bootstrap-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  sync-and-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Copy bot credentials into ParadisLabs/opshub
+        env:
+          GH_TOKEN: ${{ secrets.HUB_GITHUB_TOKEN }}
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          set -euo pipefail
+          repo=ParadisLabs/opshub
+          existing="$(gh secret list --repo "$repo" --json name --jq '.[].name')"
+          copy() {
+            local name="$1" value="$2"
+            if [ -z "$value" ]; then echo "::error::source secret for $name is empty"; return 1; fi
+            if printf '%s\n' "$existing" | grep -qx "$name"; then
+              echo "already present: $name"
+            else
+              printf '%s' "$value" | gh secret set "$name" --repo "$repo" >/dev/null
+              echo "copied: $name"
+            fi
+          }
+          copy TELEGRAM_BOT_TOKEN "$BOT_TOKEN"
+          copy TELEGRAM_CHAT_ID "$CHAT_ID"
+          gh secret list --repo "$repo" --json name --jq '.[].name' | sort
+
+      - name: Probe bot identity, webhook state and operator chat
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          set -uo pipefail
+          echo "== getMe =="
+          curl -s "https://api.telegram.org/bot${BOT_TOKEN}/getMe" \
+            | jq -c '{ok, id: .result.id, username: .result.username, can_join_groups: .result.can_join_groups, can_read_all_group_messages: .result.can_read_all_group_messages, description: .description}'
+          echo "== getWebhookInfo =="
+          curl -s "https://api.telegram.org/bot${BOT_TOKEN}/getWebhookInfo" \
+            | jq -c '{ok, url: .result.url, has_custom_certificate: .result.has_custom_certificate, pending_update_count: .result.pending_update_count, last_error_date: .result.last_error_date, last_error_message: .result.last_error_message, max_connections: .result.max_connections, allowed_updates: .result.allowed_updates}'
+          echo "== getChat (operator chat) =="
+          curl -s "https://api.telegram.org/bot${BOT_TOKEN}/getChat?chat_id=${CHAT_ID}" \
+            | jq -c '{ok, type: .result.type, username: .result.username, first_name: .result.first_name, error: .description}'
+          echo "== getChatMember =="
+          curl -s "https://api.telegram.org/bot${BOT_TOKEN}/getChatMember?chat_id=${CHAT_ID}&user_id=${CHAT_ID}" \
+            | jq -c '{ok, status: .result.status, error: .description}'
+          echo "== getUpdates (authoritative-poller check) =="
+          curl -s "https://api.telegram.org/bot${BOT_TOKEN}/getUpdates?timeout=0&limit=1" \
+            | jq -c '{ok, update_count: (.result | length), error: .description}'
