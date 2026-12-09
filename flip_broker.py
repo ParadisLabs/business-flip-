@@ -214,6 +214,24 @@ def load_comps(watch_id):
         out.append((price, c.get("source", "?")))
     return out
 
+def comps_evidence(watch_id):
+    """Return the stored comp records verbatim so OpsHub can audit them.
+
+    This decides nothing. Freshness and sold-only filtering still happen in
+    load_comps() and again in OpsHub. Asking prices are included with their
+    source so the dashboard can show why they were rejected.
+    """
+    data = load_json(COMPS_PATH, {})
+    entry = (data.get("comps") or {}).get(watch_id) or {}
+    out = []
+    for c in entry.get("comps", []):
+        if not isinstance(c, dict):
+            continue
+        out.append({"price": c.get("price"), "source": str(c.get("source", "")),
+                    "date": str(c.get("date", "")), "condition": str(c.get("condition", "")),
+                    "note": str(c.get("note", ""))[:160]})
+    return out[:40]
+
 def risk_flags(title):
     t = (title or "").lower()
     return [w for w in RISK_WORDS if w in t]
@@ -434,9 +452,33 @@ NEXT = {
     "posted": "Next: work buyer leads. Close with /won <price> or /lost.",
 }
 
+ALLOWED_TRANSITIONS = {
+    "found": ("taken", "lost"),
+    "taken": ("contacted", "lost"),
+    "contacted": ("posted", "lost"),
+    "posted": ("won", "lost"),
+    "won": (), "lost": (),
+}
+STATUS_ALIASES = {"take": "taken", "skip": "lost", "closed": "lost"}
+
+def normalize_status(value):
+    s = str(value or "").strip().lower()
+    return STATUS_ALIASES.get(s, s or "found")
+
+def can_transition(current, target):
+    return normalize_status(target) in ALLOWED_TRANSITIONS.get(normalize_status(current), ())
+
 def set_status(state, did, status):
+    """Apply one valid transition. Returns True only when the state changed.
+
+    Invalid moves are refused here as well as in OpsHub, so a direct dispatch
+    or a repeated press can never skip or reverse a deal.
+    """
     d = state["deals"].get(did)
-    if not d or d["status"] == status:
+    if not d:
+        return False
+    status = normalize_status(status)
+    if d["status"] == status or not can_transition(d["status"], status):
         return False
     d["status"] = status
     d["updated_ts"] = int(time.time())
@@ -461,6 +503,10 @@ def handle_hub_dispatch(state, payload):
     if not deal_id or not status or deal_id not in (state.get("deals") or {}):
         print("[hub] ignored invalid or unknown deal action")
         return False
+    current = (state.get("deals") or {}).get(deal_id, {}).get("status")
+    if not can_transition(current, status):
+        print(f"[hub] refused {current} -> {status} for {deal_id}")
+        return False
     changed = set_status(state, deal_id, status)
     print(f"[hub] deal {deal_id}: {status} ({'updated' if changed else 'already set'})")
     return changed
@@ -479,6 +525,9 @@ def handle_callback(state, cb):
         return
     if d["status"] == status:
         tg_answer(cb.get("id"), "Already " + status)
+        return
+    if not can_transition(d["status"], status):
+        tg_answer(cb.get("id"), f"Not allowed: {d['status']} -> {status}")
         return
     if set_status(state, did, status):
         tg_answer(cb.get("id"), "Logged: " + status)
@@ -506,6 +555,9 @@ def close_deal(state, parts, outcome):
     did = pick_active(state, did)
     if not did:
         tg_send("Nothing to close (or several active — /status lists them).")
+        return
+    if not can_transition(state["deals"][did]["status"], outcome):
+        tg_send(f"Cannot close a deal that is already {state['deals'][did]['status']}.")
         return
     d = state["deals"][did]
     d["status"] = outcome
@@ -692,9 +744,14 @@ def process_listing(state, w, p, market_context=None):
     tg_send(deal_card(w, p, pr, tag), deal_buttons(p["id"]))
     hub_emit("flip.deal_found", p["id"],
              {"deal_id": p["id"], "watch_id": w["id"], "title": p["title"],
-              "asking": p["price"], "low_comp": pr["low"],
+              "asking": p["price"], "currency": p.get("currency", "USD"),
+              "low_comp": pr["low"], "sold_comps": pr["n"],
               "max_offer": pr["max_offer"], "est_list": pr["est_list"],
-              "est_spread": pr["spread"], "city": p.get("city", ""), "url": p["url"]})
+              "est_spread": pr["spread"], "city": p.get("city", ""),
+              "url": p["url"], "listed_at": p.get("listed_at"),
+              "comps_evidence": comps_evidence(w["id"]),
+              "seller_message": seller_draft(p["title"][:50]),
+              "max_offer_formula": "lowest sold comp - 10% costs - fee - buffer"})
     print(f"[deal] {pr['tier']} {p['title'][:40]} asking {p['price']}")
 
 def discovery(state, watches, force=False):

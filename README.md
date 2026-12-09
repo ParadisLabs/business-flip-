@@ -13,8 +13,12 @@
    - listing facts + COMP-BASED math (never LLM-guessed):
      MAX SELLER OFFER · SUGGESTED LIST PRICE · EST. SPREAD
    - seller probe draft (availability + permission, never auto-sent)
-3. You press buttons (next scan records them):
+3. You press buttons — OpsHub records the transition first, then the engine
+   applies it on its next run. Only these moves are accepted:
    ✅ TAKEN → 📞 CONTACTED SELLER → 📤 POSTED → /won <price> or /lost
+   A repeated press changes nothing; a skipped or backwards press is refused.
+   Every deal-found event now carries the sold-comp evidence and the seller
+   draft, so OpsHub can show and recompute them without a marketplace call.
 4. Every status change → signed event to OpsHub →
    hub registers the deal + auto-sets follow-up reminders (48h after CONTACTED)
 5. Buyer commits via written sourcing/fee agreement — collect the spread/fee
