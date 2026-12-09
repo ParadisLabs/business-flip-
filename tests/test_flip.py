@@ -260,11 +260,22 @@ class Chain(unittest.TestCase):
         state = {"deals": {
             "deal-1": {"watch": "ps5", "title": "PS5", "asking": 300, "status": "found"}
         }}
-        changed = fb.handle_hub_dispatch(state, {
+        # Only allowed edges are relayed: found -> taken -> contacted. A jump
+        # straight to contacted is refused rather than silently applied.
+        self.assertFalse(fb.handle_hub_dispatch(state, {
             "action": "deal_status", "deal_id": "deal-1", "status": "contacted"
-        })
-        self.assertTrue(changed)
+        }))
+        self.assertEqual(state["deals"]["deal-1"]["status"], "found")
+        self.assertTrue(fb.handle_hub_dispatch(state, {
+            "action": "deal_status", "deal_id": "deal-1", "status": "take"
+        }))
+        self.assertTrue(fb.handle_hub_dispatch(state, {
+            "action": "deal_status", "deal_id": "deal-1", "status": "contacted"
+        }))
         self.assertEqual(state["deals"]["deal-1"]["status"], "contacted")
+        self.assertFalse(fb.handle_hub_dispatch(state, {
+            "action": "deal_status", "deal_id": "deal-1", "status": "take"
+        }), "a backwards move must be refused")
         self.assertFalse(fb.handle_hub_dispatch(state, {
             "action": "deal_status", "deal_id": "missing", "status": "posted"
         }))
@@ -358,6 +369,62 @@ class NormalizationAndHealth(unittest.TestCase):
         self.assertEqual(health["failed"], 1)
         self.assertEqual(health["zero_results"], 1)
         self.assertEqual(health["ok"], 1)
+
+
+class SharedDealState(unittest.TestCase):
+    """The engine must obey the same transitions as the OpsHub dashboard."""
+
+    def setUp(self):
+        self.sent = []
+        self.hub = []
+        self._send = fb.tg_send
+        self._emit = fb.hub_emit
+        fb.tg_send = lambda text, buttons=None: self.sent.append(text)
+        fb.hub_emit = lambda kind, did, payload: (self.hub.append((kind, did, payload)) or True)
+        self.state = {"deals": {"d1": {"title": "PS5", "asking": 300,
+                                     "status": "found", "watch": "ps5"}}}
+
+    def tearDown(self):
+        fb.tg_send = self._send
+        fb.hub_emit = self._emit
+
+    def test_invalid_transition_is_refused(self):
+        self.assertFalse(fb.set_status(self.state, "d1", "posted"))
+        self.assertEqual(self.state["deals"]["d1"]["status"], "found")
+        self.assertEqual(self.hub, [])
+
+    def test_repeated_dispatch_is_ignored(self):
+        payload = {"action": "deal_status", "deal_id": "d1", "status": "take"}
+        self.assertTrue(fb.handle_hub_dispatch(self.state, payload))
+        self.assertEqual(self.state["deals"]["d1"]["status"], "taken")
+        self.assertEqual(len(self.hub), 1)
+        self.assertFalse(fb.handle_hub_dispatch(self.state, {
+            "action": "deal_status", "deal_id": "d1", "status": "taken"}))
+        self.assertEqual(len(self.hub), 1, "a repeated dispatch must not emit twice")
+
+    def test_dispatch_ignores_unknown_deal(self):
+        fb.handle_hub_dispatch(self.state, {"action": "deal_status", "deal_id": "nope",
+                                           "status": "taken"})
+        self.assertEqual(self.sent, [])
+        self.assertEqual(self.hub, [])
+
+    def test_found_event_carries_evidence_and_draft(self):
+        w = next(x for x in WATCHES if x["id"] == "playstation-5-miami")
+        self.state.update({"seen": {}, "usage": {"month": "2026-11", "fetched": 0}})
+        old = fb.load_comps
+        fb.load_comps = lambda wid: [(466.0, "test_sold")] * 3
+        try:
+            fb.process_listing(self.state, w, {
+                "id": "evi-1", "title": "PlayStation 5 Disc Console", "price": 300.0,
+                "url": "https://example.test/x", "city": "Miami"})
+        finally:
+            fb.load_comps = old
+        self.assertEqual(len(self.hub), 1)
+        payload = self.hub[0][2]
+        self.assertIn("comps_evidence", payload)
+        self.assertTrue(payload["comps_evidence"])
+        self.assertIn("still available", payload["seller_message"])
+        self.assertEqual(payload["sold_comps"], 3)
 
 
 if __name__ == "__main__":
