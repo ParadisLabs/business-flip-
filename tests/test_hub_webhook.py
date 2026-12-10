@@ -52,7 +52,7 @@ class HubWebhookDiagnosticsTests(unittest.TestCase):
 
         self.assertFalse(result)
         self.assertEqual(captured["url"], "https://opshub.example.workers.dev/ingest")
-        self.assertIn("x-hub-signature-256", captured["headers"])
+        self.assertIn("x-hub-signature-256", {key.lower() for key in captured["headers"]})
         self.assertIn("HTTP 403", output.getvalue())
         self.assertIn("Cloudflare Access denied", output.getvalue())
         self.assertNotIn(secret, output.getvalue())
