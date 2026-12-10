@@ -888,6 +888,30 @@ def main():
         dispatch_payload = json.loads(os.environ.get("FLIP_DISPATCH_PAYLOAD", "{}") or "{}")
     except (TypeError, ValueError):
         dispatch_payload = {}
+    # OpsHub folds extra payload keys into "meta" when a dispatch is wide.
+    if isinstance(dispatch_payload, dict) and isinstance(dispatch_payload.get("meta"), dict):
+        dispatch_payload = {**dispatch_payload["meta"],
+                            **{k: v for k, v in dispatch_payload.items() if k != "meta"}}
+    # An operator search is the only path that spends provider budget. It is
+    # manual by construction: OpsHub sends it, or the owner runs discover.py.
+    if isinstance(dispatch_payload, dict) and dispatch_payload.get("action") == "search":
+        import discover
+        result = discover.run_search(dispatch_payload, state=state)
+        save_state(state)
+        print("[search] " + json.dumps({k: result.get(k) for k in (
+            "ok", "searched", "provider_called", "provider", "error")}))
+        return
+    try:
+        search_env = json.loads(os.environ.get("FLIP_SEARCH_JSON", "") or "{}")
+    except (TypeError, ValueError):
+        search_env = {}
+    if isinstance(search_env, dict) and str(search_env.get("query") or "").strip():
+        import discover
+        result = discover.run_search(search_env, state=state)
+        save_state(state)
+        print("[search] " + json.dumps({k: result.get(k) for k in (
+            "ok", "searched", "provider_called", "provider", "error")}))
+        return
     handle_hub_dispatch(state, dispatch_payload)
     has_dispatch_action = isinstance(dispatch_payload, dict) and bool(dispatch_payload.get("action"))
     event_name = os.environ.get("GITHUB_EVENT_NAME", "")
