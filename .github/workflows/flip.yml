@@ -73,6 +73,12 @@ jobs:
       - name: Test discovery, pricing and dedupe chain
         run: python3 -m unittest discover -s tests -v
 
+      - name: Verify signed OpsHub callback (no paid search or data write)
+        run: python3 -c "import flip_broker as fb; raise SystemExit(0 if fb.hub_emit('system.healthcheck', 'webhook', {}) else 1)"
+        env:
+          HUB_URL: ${{ vars.OPSHUB_BASE_URL || 'https://opshub.landryparadis012.workers.dev' }}
+          HUB_WEBHOOK_SECRET: ${{ secrets.HUB_WEBHOOK_SECRET }}
+
       - name: Flip Broker run (poll + daily discovery)
         run: python3 flip_broker.py
         env:
@@ -83,7 +89,7 @@ jobs:
           EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
           EBAY_MARKETPLACE_ID: ${{ vars.EBAY_MARKETPLACE_ID }}
           EBAY_CURRENCY: ${{ vars.EBAY_CURRENCY }}
-          HUB_URL: ${{ secrets.HUB_URL }}
+          HUB_URL: ${{ vars.OPSHUB_BASE_URL || 'https://opshub.landryparadis012.workers.dev' }}
           HUB_FETCH_URL: ${{ secrets.HUB_FETCH_URL }}
           FLIP_RUN_DISCOVERY: ${{ inputs.run_discovery }}
           FLIP_FORCE_DISCOVERY: ${{ inputs.force_discovery }}

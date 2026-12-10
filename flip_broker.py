@@ -388,6 +388,19 @@ def deal_buttons(did):
             [{"text": "📤 POSTED", "callback_data": f"T|posted:{did}"}]]
 
 # ---------------- OpsHub events ----------------
+def hub_ingest_url(base_url):
+    """Resolve the OpsHub Worker base URL or its exact /ingest endpoint."""
+    parts = urllib.parse.urlsplit(str(base_url or "").strip())
+    if parts.scheme not in ("https", "http") or not parts.netloc:
+        raise ValueError("HUB_URL must be an absolute HTTP(S) OpsHub Worker URL")
+    path = parts.path.rstrip("/")
+    if path.endswith("/ingest"):
+        path = path[:-len("/ingest")].rstrip("/")
+    if path:
+        raise ValueError("HUB_URL must be the Worker base URL, not a dashboard or API subpath")
+    return urllib.parse.urlunsplit((parts.scheme, parts.netloc, "/ingest", "", ""))
+
+
 def hub_emit(ev_type, deal_id, payload):
     """Send one idempotent event to OpsHub; return True only after 2xx."""
     url = os.environ.get("HUB_URL", "").strip()
@@ -403,18 +416,31 @@ def hub_emit(ev_type, deal_id, payload):
           "event_id": f"flip-{deal_id}-{suffix}",
           "type": ev_type, "source": "flip", "occurred_at": int(time.time())}
     ev.update(payload)
+    endpoint = ""
     try:
+        endpoint = hub_ingest_url(url)
         body = json.dumps(ev).encode()
         mac = hmac.new(secret.encode(), body, hashlib.sha256)
         req = urllib.request.Request(
-            url.rstrip("/") + "/ingest", data=body, method="POST",
+            endpoint, data=body, method="POST",
             headers={"Content-Type": "application/json",
                      "x-hub-signature-256": "sha256=" + mac.hexdigest()})
         with urllib.request.urlopen(req, timeout=15) as r:
             print(f"[hub] {ev_type} -> {r.status}")
             return 200 <= r.status < 300
+    except urllib.error.HTTPError as e:
+        response_body = ""
+        try:
+            response_body = e.read().decode("utf-8", "replace")
+        except Exception:
+            pass
+        response_body = response_body.replace(secret, "[redacted]")[:300]
+        target = urllib.parse.urlsplit(endpoint or url)
+        print(f"[hub] {ev_type} failed: HTTP {e.code} at {target.netloc}{target.path} — {response_body}")
+        return False
     except Exception as e:
-        print(f"[hub] {ev_type} failed (non-fatal): {e}")
+        target = urllib.parse.urlsplit(endpoint or url)
+        print(f"[hub] {ev_type} failed (non-fatal) at {target.netloc}{target.path}: {e}")
         return False
 
 
