@@ -83,7 +83,7 @@ jobs:
           EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
           EBAY_MARKETPLACE_ID: ${{ vars.EBAY_MARKETPLACE_ID }}
           EBAY_CURRENCY: ${{ vars.EBAY_CURRENCY }}
-          HUB_URL: ${{ secrets.HUB_URL }}
+          HUB_URL: ${{ vars.OPSHUB_BASE_URL || 'https://opshub.landryparadis012.workers.dev' }}
           HUB_FETCH_URL: ${{ secrets.HUB_FETCH_URL }}
           FLIP_RUN_DISCOVERY: ${{ inputs.run_discovery }}
           FLIP_FORCE_DISCOVERY: ${{ inputs.force_discovery }}
