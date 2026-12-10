@@ -27,6 +27,40 @@ class HubWebhookUrlTests(unittest.TestCase):
 
 
 class HubWebhookDiagnosticsTests(unittest.TestCase):
+    def test_signed_healthcheck_sends_the_non_mutating_probe_event(self):
+        secret = "test-shared-secret"
+        captured = {}
+
+        class Response:
+            status = 200
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+
+        def fake_urlopen(request, timeout=15):
+            captured["url"] = request.full_url
+            captured["body"] = request.data.decode("utf-8")
+            captured["headers"] = dict(request.header_items())
+            return Response()
+
+        with patch.dict(os.environ, {
+            "HUB_URL": "https://opshub.example.workers.dev",
+            "HUB_WEBHOOK_SECRET": secret,
+        }), patch("urllib.request.urlopen", side_effect=fake_urlopen):
+            result = fb.hub_emit("system.healthcheck", "webhook", {})
+
+        self.assertTrue(result)
+        self.assertEqual(captured["url"], "https://opshub.example.workers.dev/ingest")
+        import json
+        body = json.loads(captured["body"])
+        self.assertEqual(body["type"], "system.healthcheck")
+        self.assertEqual(body["source"], "flip")
+        self.assertEqual(body["event_id"], "flip-webhook-healthcheck")
+        headers = {key.lower(): value for key, value in captured["headers"].items()}
+        expected = "sha256=" + __import__("hmac").new(secret.encode(), captured["body"].encode(), __import__("hashlib").sha256).hexdigest()
+        self.assertEqual(headers["x-hub-signature-256"], expected)
+
     def test_http_error_body_is_reported_without_secret_leak(self):
         secret = "test-shared-secret"
         captured = {}
