@@ -3,6 +3,8 @@ name: Flip Broker
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [main]
   schedule:
     - cron: "*/15 * * * *"
   repository_dispatch:
@@ -44,6 +46,19 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  callback_healthcheck:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Verify signed OpsHub callback without paid search or data writes
+        run: python3 -c "import flip_broker as fb; raise SystemExit(0 if fb.hub_emit('system.healthcheck', 'webhook', {}) else 1)"
+        env:
+          HUB_URL: ${{ vars.OPSHUB_BASE_URL || 'https://opshub.landryparadis012.workers.dev' }}
+          HUB_WEBHOOK_SECRET: ${{ secrets.HUB_WEBHOOK_SECRET }}
+
   validate:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -60,7 +75,7 @@ jobs:
         run: python3 -m unittest discover -s tests -v
 
   run:
-    if: github.event_name != 'pull_request' && (github.event_name != 'schedule' || vars.FLIP_SCHEDULE_APPROVED == 'true')
+    if: github.event_name != 'pull_request' && github.event_name != 'push' && (github.event_name != 'schedule' || vars.FLIP_SCHEDULE_APPROVED == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
