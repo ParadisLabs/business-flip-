@@ -1,0 +1,60 @@
+name: Config Check
+
+# Names-only configuration probe.
+# It prints whether each expected secret resolves in this repository's context
+# (repository, environment or organization scope). It never prints a value.
+on:
+  workflow_dispatch:
+  push:
+    branches: [config-check, main]
+    paths:
+      - .github/workflows/config-check.yml
+
+permissions:
+  contents: read
+
+jobs:
+  names:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Report which expected names resolve
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_ALLOWED_USER_ID: ${{ secrets.TELEGRAM_ALLOWED_USER_ID }}
+          TELEGRAM_WEBHOOK_SECRET: ${{ secrets.TELEGRAM_WEBHOOK_SECRET }}
+          OANDA_PRACTICE_TOKEN: ${{ secrets.OANDA_PRACTICE_TOKEN }}
+          HUB_URL: ${{ secrets.HUB_URL }}
+          HUB_WEBHOOK_SECRET: ${{ secrets.HUB_WEBHOOK_SECRET }}
+          HUB_CRON_SECRET: ${{ secrets.HUB_CRON_SECRET }}
+          HUB_GITHUB_TOKEN: ${{ secrets.HUB_GITHUB_TOKEN }}
+          OPSHUB_GITHUB_TOKEN: ${{ secrets.OPSHUB_GITHUB_TOKEN }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+          DASHBOARD_PASSWORD: ${{ secrets.DASHBOARD_PASSWORD }}
+          CONNECTIONS_ENCRYPTION_KEY: ${{ secrets.CONNECTIONS_ENCRYPTION_KEY }}
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          PIXABAY_API: ${{ secrets.PIXABAY_API }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          META_APP_ID: ${{ secrets.META_APP_ID }}
+        run: |
+          set -euo pipefail
+          echo "repo=${GITHUB_REPOSITORY}"
+          for name in \
+            TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID TELEGRAM_ALLOWED_USER_ID TELEGRAM_WEBHOOK_SECRET \
+            OANDA_PRACTICE_TOKEN HUB_URL HUB_WEBHOOK_SECRET HUB_CRON_SECRET HUB_GITHUB_TOKEN \
+            OPSHUB_GITHUB_TOKEN GROQ_API_KEY GEMINI_API_KEY CLOUDFLARE_ACCOUNT_ID \
+            CLOUDFLARE_API_TOKEN CONVEX_DEPLOY_KEY DASHBOARD_PASSWORD \
+            CONNECTIONS_ENCRYPTION_KEY APIFY_TOKEN PIXABAY_API YOUTUBE_CLIENT_ID \
+            TIKTOK_CLIENT_KEY META_APP_ID; do
+            if [ -n "${!name:-}" ]; then
+              echo "PRESENT $name"
+            else
+              echo "ABSENT  $name"
+            fi
+          done
