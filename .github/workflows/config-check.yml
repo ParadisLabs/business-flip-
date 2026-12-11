@@ -1,10 +1,16 @@
 name: Config Check
 
-# Names-only configuration probe.
+# Names-only configuration probe plus optional provider key validation.
 # It prints whether each expected secret resolves in this repository's context
-# (repository, environment or organization scope). It never prints a value.
+# (repository, environment or organization scope) and, when asked, only the HTTP
+# status each AI provider returns. It never prints a secret value.
 on:
   workflow_dispatch:
+    inputs:
+      check_keys:
+        description: Set to 1 to test the AI provider keys (status codes only)
+        required: false
+        default: "0"
   push:
     branches: [config-check, main]
     paths:
@@ -58,3 +64,37 @@ jobs:
               echo "ABSENT  $name"
             fi
           done
+
+  keys:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.check_keys == '1' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Test provider keys, status codes only
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          set -uo pipefail
+          if [ -n "${GROQ_API_KEY:-}" ]; then
+            code=$(curl -s -o /dev/null -w "%{http_code}" -m 20 \
+              -H "Authorization: Bearer $GROQ_API_KEY" https://api.groq.com/openai/v1/models)
+            echo "GROQ_MODELS_HTTP=$code"
+          else
+            echo "GROQ_MODELS_HTTP=missing"
+          fi
+          if [ -n "${GEMINI_API_KEY:-}" ]; then
+            code=$(curl -s -o /dev/null -w "%{http_code}" -m 20 \
+              "https://generativelanguage.googleapis.com/v1beta/models?key=$GEMINI_API_KEY")
+            echo "GEMINI_MODELS_HTTP=$code"
+          else
+            echo "GEMINI_MODELS_HTTP=missing"
+          fi
+          if [ -n "${TELEGRAM_BOT_TOKEN:-}" ]; then
+            code=$(curl -s -o /dev/null -w "%{http_code}" -m 20 \
+              "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/getMe")
+            echo "TELEGRAM_GETME_HTTP=$code"
+          else
+            echo "TELEGRAM_GETME_HTTP=missing"
+          fi
