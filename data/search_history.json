@@ -230,5 +230,129 @@
     "search_id": "flipsearch-1797005672-a725cf"
    }
   ]
+ },
+ {
+  "search_id": "flipsearch-1797007798-a15ecf",
+  "provider": "apify-facebook-marketplace",
+  "status": "completed",
+  "request": {
+   "query": "MacBook Air M1",
+   "city": "miami",
+   "area": "",
+   "category": "electronics",
+   "provider": "apify-facebook-marketplace",
+   "min_price": null,
+   "max_price": 350.0,
+   "filters": {},
+   "results_cap": 12,
+   "watch_id": ""
+  },
+  "started_at": "2026-12-11T16:49:58+00:00",
+  "finished_at": "2026-12-11T16:50:03.942175+00:00",
+  "searched": true,
+  "provider_called": true,
+  "results": 12,
+  "parsed": 5,
+  "rejected": 7,
+  "priced": 0,
+  "error": "",
+  "retryable": false,
+  "url": "https://www.facebook.com/marketplace/miami/search?query=MacBook%20Air%20M1",
+  "budget_after": {
+   "used": 16,
+   "cap": 800
+  },
+  "listings": [
+   {
+    "id": "1155806307436378",
+    "title": "MacBook Air M1",
+    "price": 300.0,
+    "url": "https://www.facebook.com/marketplace/item/1155806307436378",
+    "city": "Boca Raton",
+    "currency": "USD",
+    "listed_at": null,
+    "evaluation": {
+     "watch_id": "macbook-air-m1-miami",
+     "tier": null,
+     "priced": false,
+     "reason": "No fresh completed-sale comps for this watch, so no offer or margin is shown.",
+     "comps": 0
+    },
+    "provider": "apify-facebook-marketplace",
+    "search_id": "flipsearch-1797007798-a15ecf"
+   },
+   {
+    "id": "2281317329111243",
+    "title": "Macbook Air M1",
+    "price": 200.0,
+    "url": "https://www.facebook.com/marketplace/item/2281317329111243",
+    "city": "Miami",
+    "currency": "USD",
+    "listed_at": null,
+    "evaluation": {
+     "watch_id": "macbook-air-m1-miami",
+     "tier": null,
+     "priced": false,
+     "reason": "No fresh completed-sale comps for this watch, so no offer or margin is shown.",
+     "comps": 0
+    },
+    "provider": "apify-facebook-marketplace",
+    "search_id": "flipsearch-1797007798-a15ecf"
+   },
+   {
+    "id": "2263751904556842",
+    "title": "MacBook Air 13-inch (2019) \u2013 Intel Core i5, 8GB RAM \u2013 Fully Functional + Charger",
+    "price": 270.0,
+    "url": "https://www.facebook.com/marketplace/item/2263751904556842",
+    "city": "Miami",
+    "currency": "USD",
+    "listed_at": null,
+    "evaluation": {
+     "watch_id": "macbook-air-m1-miami",
+     "tier": null,
+     "priced": false,
+     "reason": "No fresh completed-sale comps for this watch, so no offer or margin is shown.",
+     "comps": 0
+    },
+    "provider": "apify-facebook-marketplace",
+    "search_id": "flipsearch-1797007798-a15ecf"
+   },
+   {
+    "id": "2181891292734483",
+    "title": "Macbook air",
+    "price": 350.0,
+    "url": "https://www.facebook.com/marketplace/item/2181891292734483",
+    "city": "Hollywood",
+    "currency": "USD",
+    "listed_at": null,
+    "evaluation": {
+     "watch_id": "macbook-air-m1-miami",
+     "tier": null,
+     "priced": false,
+     "reason": "No fresh completed-sale comps for this watch, so no offer or margin is shown.",
+     "comps": 0
+    },
+    "provider": "apify-facebook-marketplace",
+    "search_id": "flipsearch-1797007798-a15ecf"
+   },
+   {
+    "id": "2136846813536614",
+    "title": "Apple MacBook Air with Magic Mouse",
+    "price": 350.0,
+    "url": "https://www.facebook.com/marketplace/item/2136846813536614",
+    "city": "Coral Springs",
+    "currency": "USD",
+    "listed_at": null,
+    "evaluation": {
+     "watch_id": "macbook-air-m1-miami",
+     "tier": null,
+     "priced": false,
+     "reason": "No fresh completed-sale comps for this watch, so no offer or margin is shown.",
+     "comps": 0
+    },
+    "provider": "apify-facebook-marketplace",
+    "search_id": "flipsearch-1797007798-a15ecf"
+   }
+  ]
  }
 ]
