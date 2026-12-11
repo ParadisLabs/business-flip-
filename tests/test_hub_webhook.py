@@ -60,6 +60,10 @@ class HubWebhookDiagnosticsTests(unittest.TestCase):
         headers = {key.lower(): value for key, value in captured["headers"].items()}
         expected = "sha256=" + __import__("hmac").new(secret.encode(), captured["body"].encode(), __import__("hashlib").sha256).hexdigest()
         self.assertEqual(headers["x-hub-signature-256"], expected)
+        self.assertEqual(
+            headers["user-agent"],
+            "ParadisLabs-BusinessFlip/1.0 (+https://github.com/ParadisLabs/business-flip-)",
+        )
 
     def test_http_error_body_is_reported_without_secret_leak(self):
         secret = "test-shared-secret"

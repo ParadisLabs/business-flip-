@@ -424,6 +424,7 @@ def hub_emit(ev_type, deal_id, payload):
         req = urllib.request.Request(
             endpoint, data=body, method="POST",
             headers={"Content-Type": "application/json",
+                     "User-Agent": "ParadisLabs-BusinessFlip/1.0 (+https://github.com/ParadisLabs/business-flip-)",
                      "x-hub-signature-256": "sha256=" + mac.hexdigest()})
         with urllib.request.urlopen(req, timeout=15) as r:
             print(f"[hub] {ev_type} -> {r.status}")
