@@ -1,0 +1,234 @@
+[
+ {
+  "search_id": "flipsearch-1797005672-a725cf",
+  "provider": "apify-facebook-marketplace",
+  "status": "completed",
+  "request": {
+   "query": "MacBook Pro",
+   "city": "miami",
+   "area": "",
+   "category": "electronics",
+   "provider": "apify-facebook-marketplace",
+   "min_price": null,
+   "max_price": 1200.0,
+   "filters": {},
+   "results_cap": 12,
+   "watch_id": ""
+  },
+  "started_at": "2026-12-11T16:14:32+00:00",
+  "finished_at": "2026-12-11T16:14:41.790867+00:00",
+  "searched": true,
+  "provider_called": true,
+  "results": 12,
+  "parsed": 11,
+  "rejected": 1,
+  "priced": 0,
+  "error": "",
+  "retryable": false,
+  "url": "https://www.facebook.com/marketplace/miami/search?query=MacBook%20Pro",
+  "budget_after": {
+   "used": 16,
+   "cap": 800
+  },
+  "listings": [
+   {
+    "id": "1443776574601674",
+    "title": "MacBook Pro",
+    "price": 150.0,
+    "url": "https://www.facebook.com/marketplace/item/1443776574601674",
+    "city": "Miami",
+    "currency": "USD",
+    "listed_at": null,
+    "evaluation": {
+     "watch_id": "macbook-pro-miami",
+     "tier": null,
+     "priced": false,
+     "reason": "No fresh completed-sale comps for this watch, so no offer or margin is shown.",
+     "comps": 0
+    },
+    "provider": "apify-facebook-marketplace",
+    "search_id": "flipsearch-1797005672-a725cf"
+   },
+   {
+    "id": "1848400813051865",
+    "title": "MacBook Pro 15in (2017)",
+    "price": 275.0,
+    "url": "https://www.facebook.com/marketplace/item/1848400813051865",
+    "city": "Miami",
+    "currency": "USD",
+    "listed_at": null,
+    "evaluation": {
+     "watch_id": "macbook-pro-miami",
+     "tier": null,
+     "priced": false,
+     "reason": "No fresh completed-sale comps for this watch, so no offer or margin is shown.",
+     "comps": 0
+    },
+    "provider": "apify-facebook-marketplace",
+    "search_id": "flipsearch-1797005672-a725cf"
+   },
+   {
+    "id": "1632673945032319",
+    "title": "MacBook Pro",
+    "price": 200.0,
+    "url": "https://www.facebook.com/marketplace/item/1632673945032319",
+    "city": "Cooper City",
+    "currency": "USD",
+    "listed_at": null,
+    "evaluation": {
+     "watch_id": "macbook-pro-miami",
+     "tier": null,
+     "priced": false,
+     "reason": "No fresh completed-sale comps for this watch, so no offer or margin is shown.",
+     "comps": 0
+    },
+    "provider": "apify-facebook-marketplace",
+    "search_id": "flipsearch-1797005672-a725cf"
+   },
+   {
+    "id": "1072857899114446",
+    "title": "Apple MacBook Pro 13\u201d (2018) \u2013 Touch Bar \u2013 16GB RAM \u2013l",
+    "price": 300.0,
+    "url": "https://www.facebook.com/marketplace/item/1072857899114446",
+    "city": "Davie",
+    "currency": "USD",
+    "listed_at": null,
+    "evaluation": {
+     "watch_id": "macbook-pro-miami",
+     "tier": null,
+     "priced": false,
+     "reason": "No fresh completed-sale comps for this watch, so no offer or margin is shown.",
+     "comps": 0
+    },
+    "provider": "apify-facebook-marketplace",
+    "search_id": "flipsearch-1797005672-a725cf"
+   },
+   {
+    "id": "1650364696753771",
+    "title": "MacBook Pro 15\u201d 1TB Core i7 2019 Perfecto Estado",
+    "price": 390.0,
+    "url": "https://www.facebook.com/marketplace/item/1650364696753771",
+    "city": "Hialeah",
+    "currency": "USD",
+    "listed_at": null,
+    "evaluation": {
+     "watch_id": "macbook-pro-miami",
+     "tier": null,
+     "priced": false,
+     "reason": "No fresh completed-sale comps for this watch, so no offer or margin is shown.",
+     "comps": 0
+    },
+    "provider": "apify-facebook-marketplace",
+    "search_id": "flipsearch-1797005672-a725cf"
+   },
+   {
+    "id": "1590882402807141",
+    "title": "2019 16-inch MacBook Pro \u2013 Intel Core i9, 16GB RAM, 1TB SSD (BEST OFFER)",
+    "price": 450.0,
+    "url": "https://www.facebook.com/marketplace/item/1590882402807141",
+    "city": "Miami",
+    "currency": "USD",
+    "listed_at": null,
+    "evaluation": {
+     "watch_id": "macbook-pro-miami",
+     "tier": null,
+     "priced": false,
+     "reason": "No fresh completed-sale comps for this watch, so no offer or margin is shown.",
+     "comps": 0
+    },
+    "provider": "apify-facebook-marketplace",
+    "search_id": "flipsearch-1797005672-a725cf"
+   },
+   {
+    "id": "1854424445539078",
+    "title": "Apple MacBook Pro 2020",
+    "price": 450.0,
+    "url": "https://www.facebook.com/marketplace/item/1854424445539078",
+    "city": "Miami",
+    "currency": "USD",
+    "listed_at": null,
+    "evaluation": {
+     "watch_id": "macbook-pro-miami",
+     "tier": null,
+     "priced": false,
+     "reason": "No fresh completed-sale comps for this watch, so no offer or margin is shown.",
+     "comps": 0
+    },
+    "provider": "apify-facebook-marketplace",
+    "search_id": "flipsearch-1797005672-a725cf"
+   },
+   {
+    "id": "1872055450908098",
+    "title": "**Apple MacBook Pro 13\u201d (2020) \u2013 M1 Chip | 8GB RAM | 256GB SSD**",
+    "price": 350.0,
+    "url": "https://www.facebook.com/marketplace/item/1872055450908098",
+    "city": "Miami",
+    "currency": "USD",
+    "listed_at": null,
+    "evaluation": {
+     "watch_id": "macbook-pro-miami",
+     "tier": null,
+     "priced": false,
+     "reason": "No fresh completed-sale comps for this watch, so no offer or margin is shown.",
+     "comps": 0
+    },
+    "provider": "apify-facebook-marketplace",
+    "search_id": "flipsearch-1797005672-a725cf"
+   },
+   {
+    "id": "3466012940266851",
+    "title": "MacBook Pro  2010",
+    "price": 80.0,
+    "url": "https://www.facebook.com/marketplace/item/3466012940266851",
+    "city": "Pompano Beach",
+    "currency": "USD",
+    "listed_at": null,
+    "evaluation": {
+     "watch_id": "macbook-pro-miami",
+     "tier": null,
+     "priced": false,
+     "reason": "No fresh completed-sale comps for this watch, so no offer or margin is shown.",
+     "comps": 0
+    },
+    "provider": "apify-facebook-marketplace",
+    "search_id": "flipsearch-1797005672-a725cf"
+   },
+   {
+    "id": "1535868941559288",
+    "title": "MacBook Pro 2017 (No Touch Bar) - 13\"",
+    "price": 321.0,
+    "url": "https://www.facebook.com/marketplace/item/1535868941559288",
+    "city": "Southwest Ranches",
+    "currency": "USD",
+    "listed_at": null,
+    "evaluation": {
+     "watch_id": "macbook-pro-miami",
+     "tier": null,
+     "priced": false,
+     "reason": "No fresh completed-sale comps for this watch, so no offer or margin is shown.",
+     "comps": 0
+    },
+    "provider": "apify-facebook-marketplace",
+    "search_id": "flipsearch-1797005672-a725cf"
+   },
+   {
+    "id": "1092305783708809",
+    "title": "MAC BOOK PRO 2020 M1 500gb",
+    "price": 520.0,
+    "url": "https://www.facebook.com/marketplace/item/1092305783708809",
+    "city": "Miami",
+    "currency": "USD",
+    "listed_at": null,
+    "evaluation": {
+     "watch_id": "macbook-pro-miami",
+     "tier": null,
+     "priced": false,
+     "reason": "No fresh completed-sale comps for this watch, so no offer or margin is shown.",
+     "comps": 0
+    },
+    "provider": "apify-facebook-marketplace",
+    "search_id": "flipsearch-1797005672-a725cf"
+   }
+  ]
+ }
+]
