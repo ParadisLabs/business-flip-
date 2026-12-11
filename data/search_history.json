@@ -232,126 +232,162 @@
   ]
  },
  {
-  "search_id": "flipsearch-1797007798-a15ecf",
+  "search_id": "flipsearch-1797007823-db7590",
   "provider": "apify-facebook-marketplace",
   "status": "completed",
   "request": {
-   "query": "MacBook Air M1",
+   "query": "PlayStation 5",
    "city": "miami",
    "area": "",
    "category": "electronics",
    "provider": "apify-facebook-marketplace",
    "min_price": null,
-   "max_price": 350.0,
+   "max_price": 450.0,
    "filters": {},
    "results_cap": 12,
    "watch_id": ""
   },
-  "started_at": "2026-12-11T16:49:58+00:00",
-  "finished_at": "2026-12-11T16:50:03.942175+00:00",
+  "started_at": "2026-12-11T16:50:23+00:00",
+  "finished_at": "2026-12-11T16:50:33.302825+00:00",
   "searched": true,
   "provider_called": true,
   "results": 12,
-  "parsed": 5,
-  "rejected": 7,
+  "parsed": 7,
+  "rejected": 5,
   "priced": 0,
   "error": "",
   "retryable": false,
-  "url": "https://www.facebook.com/marketplace/miami/search?query=MacBook%20Air%20M1",
+  "url": "https://www.facebook.com/marketplace/miami/search?query=PlayStation%205",
   "budget_after": {
    "used": 16,
    "cap": 800
   },
   "listings": [
    {
-    "id": "1155806307436378",
-    "title": "MacBook Air M1",
+    "id": "1501656632033365",
+    "title": "PlayStation 5",
     "price": 300.0,
-    "url": "https://www.facebook.com/marketplace/item/1155806307436378",
-    "city": "Boca Raton",
+    "url": "https://www.facebook.com/marketplace/item/1501656632033365",
+    "city": "Plantation",
     "currency": "USD",
     "listed_at": null,
     "evaluation": {
-     "watch_id": "macbook-air-m1-miami",
+     "watch_id": "playstation-5-miami",
      "tier": null,
      "priced": false,
      "reason": "No fresh completed-sale comps for this watch, so no offer or margin is shown.",
      "comps": 0
     },
     "provider": "apify-facebook-marketplace",
-    "search_id": "flipsearch-1797007798-a15ecf"
+    "search_id": "flipsearch-1797007823-db7590"
    },
    {
-    "id": "2281317329111243",
-    "title": "Macbook Air M1",
-    "price": 200.0,
-    "url": "https://www.facebook.com/marketplace/item/2281317329111243",
+    "id": "3035252713477032",
+    "title": "Ps5 Digital Version",
+    "price": 450.0,
+    "url": "https://www.facebook.com/marketplace/item/3035252713477032",
     "city": "Miami",
     "currency": "USD",
     "listed_at": null,
     "evaluation": {
-     "watch_id": "macbook-air-m1-miami",
+     "watch_id": "playstation-5-miami",
      "tier": null,
      "priced": false,
      "reason": "No fresh completed-sale comps for this watch, so no offer or margin is shown.",
      "comps": 0
     },
     "provider": "apify-facebook-marketplace",
-    "search_id": "flipsearch-1797007798-a15ecf"
+    "search_id": "flipsearch-1797007823-db7590"
    },
    {
-    "id": "2263751904556842",
-    "title": "MacBook Air 13-inch (2019) \u2013 Intel Core i5, 8GB RAM \u2013 Fully Functional + Charger",
-    "price": 270.0,
-    "url": "https://www.facebook.com/marketplace/item/2263751904556842",
+    "id": "1667181250996006",
+    "title": "playstation 5",
+    "price": 450.0,
+    "url": "https://www.facebook.com/marketplace/item/1667181250996006",
+    "city": "Plantation",
+    "currency": "USD",
+    "listed_at": null,
+    "evaluation": {
+     "watch_id": "playstation-5-miami",
+     "tier": null,
+     "priced": false,
+     "reason": "No fresh completed-sale comps for this watch, so no offer or margin is shown.",
+     "comps": 0
+    },
+    "provider": "apify-facebook-marketplace",
+    "search_id": "flipsearch-1797007823-db7590"
+   },
+   {
+    "id": "2475389342969530",
+    "title": "Ps5",
+    "price": 400.0,
+    "url": "https://www.facebook.com/marketplace/item/2475389342969530",
     "city": "Miami",
     "currency": "USD",
     "listed_at": null,
     "evaluation": {
-     "watch_id": "macbook-air-m1-miami",
+     "watch_id": "playstation-5-miami",
      "tier": null,
      "priced": false,
      "reason": "No fresh completed-sale comps for this watch, so no offer or margin is shown.",
      "comps": 0
     },
     "provider": "apify-facebook-marketplace",
-    "search_id": "flipsearch-1797007798-a15ecf"
+    "search_id": "flipsearch-1797007823-db7590"
    },
    {
-    "id": "2181891292734483",
-    "title": "Macbook air",
-    "price": 350.0,
-    "url": "https://www.facebook.com/marketplace/item/2181891292734483",
-    "city": "Hollywood",
+    "id": "1714843080159567",
+    "title": "Ps5 and 120hz moniter",
+    "price": 375.0,
+    "url": "https://www.facebook.com/marketplace/item/1714843080159567",
+    "city": "Miramar",
     "currency": "USD",
     "listed_at": null,
     "evaluation": {
-     "watch_id": "macbook-air-m1-miami",
+     "watch_id": "playstation-5-miami",
      "tier": null,
      "priced": false,
      "reason": "No fresh completed-sale comps for this watch, so no offer or margin is shown.",
      "comps": 0
     },
     "provider": "apify-facebook-marketplace",
-    "search_id": "flipsearch-1797007798-a15ecf"
+    "search_id": "flipsearch-1797007823-db7590"
    },
    {
-    "id": "2136846813536614",
-    "title": "Apple MacBook Air with Magic Mouse",
-    "price": 350.0,
-    "url": "https://www.facebook.com/marketplace/item/2136846813536614",
-    "city": "Coral Springs",
+    "id": "2084464935521976",
+    "title": "OIVO PS4 and ps5 Vertical Cooling Stand with Controller Charging Station",
+    "price": 16.0,
+    "url": "https://www.facebook.com/marketplace/item/2084464935521976",
+    "city": "Miami",
     "currency": "USD",
     "listed_at": null,
     "evaluation": {
-     "watch_id": "macbook-air-m1-miami",
+     "watch_id": "playstation-5-miami",
      "tier": null,
      "priced": false,
      "reason": "No fresh completed-sale comps for this watch, so no offer or margin is shown.",
      "comps": 0
     },
     "provider": "apify-facebook-marketplace",
-    "search_id": "flipsearch-1797007798-a15ecf"
+    "search_id": "flipsearch-1797007823-db7590"
+   },
+   {
+    "id": "1159299606616649",
+    "title": "PS5 DualSense Wireless Controller \u2013 White \u2013 Brand New",
+    "price": 55.0,
+    "url": "https://www.facebook.com/marketplace/item/1159299606616649",
+    "city": "Miami",
+    "currency": "USD",
+    "listed_at": null,
+    "evaluation": {
+     "watch_id": "playstation-5-miami",
+     "tier": null,
+     "priced": false,
+     "reason": "No fresh completed-sale comps for this watch, so no offer or margin is shown.",
+     "comps": 0
+    },
+    "provider": "apify-facebook-marketplace",
+    "search_id": "flipsearch-1797007823-db7590"
    }
   ]
  }
