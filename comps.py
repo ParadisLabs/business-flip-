@@ -164,6 +164,11 @@ def assess(watch_id, path=None, today=None):
             "est_list": round(low * (1 - fb.LIST_DISCOUNT), 2),
             "formula": "lowest sold comp - costs - fee - buffer",
         }
+    stale_only = len(accepted) == 0 and any(r.get("reason") == "stale" for r in rejected)
+    reason = confidence["reason"]
+    if stale_only:
+        confidence = dict(confidence, reason="recorded sales are older than %d days; refresh them" % fb.STALE_DAYS)
+        reason = confidence["reason"]
     return {
         "watch": watch_id,
         "accepted": accepted,
@@ -173,7 +178,7 @@ def assess(watch_id, path=None, today=None):
         "confidence": confidence,
         "pricing": pricing,
         "warning": "" if confidence["level"] == "high" else (
-            "Insufficient or weak evidence: " + confidence["reason"] +
+            "Insufficient or weak evidence: " + reason +
             ". No confident offer can be made from this evidence."),
     }
 

@@ -93,6 +93,7 @@ class CompsEntry(unittest.TestCase):
         self.assertEqual(report["usable"], 0)
         self.assertEqual(report["rejected"][0]["reason"], "stale")
         self.assertEqual(report["confidence"]["level"], "none")
+        self.assertIn("older than 30 days", report["warning"])
 
 
 if __name__ == "__main__":
