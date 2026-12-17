@@ -14,94 +14,73 @@
  },
  "last_comp_warning_date": "2026-12-17",
  "seen": {
-  "3035252713477032": {
-   "w": "playstation-5-miami",
-   "p": 450.0,
-   "t": 1797521669,
-   "card": false,
-   "nocomp": true
-  },
   "1685925823135033": {
    "w": "playstation-5-miami",
    "p": 300.0,
-   "t": 1797521669,
+   "t": 1797537521,
    "card": false,
    "nocomp": true
   },
-  "1113388661098739": {
+  "3035252713477032": {
    "w": "playstation-5-miami",
-   "p": 175.0,
-   "t": 1797521669,
+   "p": 450.0,
+   "t": 1797537521,
    "card": false,
    "nocomp": true
   },
   "1667181250996006": {
    "w": "playstation-5-miami",
    "p": 450.0,
-   "t": 1797521669,
+   "t": 1797537521,
+   "card": false,
+   "nocomp": true
+  },
+  "2475389342969530": {
+   "w": "playstation-5-miami",
+   "p": 400.0,
+   "t": 1797537521,
    "card": false,
    "nocomp": true
   },
   "1714843080159567": {
    "w": "playstation-5-miami",
    "p": 375.0,
-   "t": 1797521669,
+   "t": 1797537521,
    "card": false,
    "nocomp": true
   },
   "1164822942601221": {
    "w": "macbook-air-m1-miami",
    "p": 325.0,
-   "t": 1797521681,
+   "t": 1797537528,
    "card": false,
    "nocomp": true
   },
   "2281317329111243": {
    "w": "macbook-air-m1-miami",
    "p": 200.0,
-   "t": 1797521681,
+   "t": 1797537528,
    "card": false,
    "nocomp": true
   },
-  "3009072886123137": {
+  "2505891319900062": {
    "w": "macbook-air-m1-miami",
-   "p": 350.0,
-   "t": 1797521681,
+   "p": 325.0,
+   "t": 1797537528,
    "card": false,
    "nocomp": true
   },
   "1150344824563350": {
    "w": "xbox-series-x-miami",
    "p": 450.0,
-   "t": 1797521695,
-   "card": false,
-   "nocomp": true
-  },
-  "1431688309027989": {
-   "w": "xbox-series-x-miami",
-   "p": 400.0,
-   "t": 1797521695,
-   "card": false,
-   "nocomp": true
-  },
-  "1268431538523005": {
-   "w": "xbox-series-x-miami",
-   "p": 350.0,
-   "t": 1797521695,
-   "card": false,
-   "nocomp": true
-  },
-  "3547179388779062": {
-   "w": "xbox-series-x-miami",
-   "p": 450.0,
-   "t": 1797521695,
+   "t": 1797537536,
    "card": false,
    "nocomp": true
   }
  },
  "deals": {},
  "source_health": {
-  "scanned_at": 1797521664,
+  "scanned_at": 1797537513,
   "watches": 3,
   "ok": 3,
   "failed": 0,
