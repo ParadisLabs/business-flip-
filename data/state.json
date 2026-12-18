@@ -14,71 +14,78 @@
  },
  "last_comp_warning_date": "2026-12-18",
  "seen": {
-  "3096790697386569": {
-   "w": "playstation-5-miami",
-   "p": 400.0,
-   "t": 1797608004,
-   "card": false,
-   "nocomp": true
-  },
-  "4566898623563837": {
-   "w": "playstation-5-miami",
-   "p": 450.0,
-   "t": 1797608004,
-   "card": false,
-   "nocomp": true
-  },
   "3035252713477032": {
    "w": "playstation-5-miami",
    "p": 450.0,
-   "t": 1797608004,
+   "t": 1797637269,
+   "card": false,
+   "nocomp": true
+  },
+  "1685925823135033": {
+   "w": "playstation-5-miami",
+   "p": 300.0,
+   "t": 1797637269,
+   "card": false,
+   "nocomp": true
+  },
+  "1714843080159567": {
+   "w": "playstation-5-miami",
+   "p": 375.0,
+   "t": 1797637269,
    "card": false,
    "nocomp": true
   },
   "2281317329111243": {
    "w": "macbook-air-m1-miami",
    "p": 200.0,
-   "t": 1797608010,
+   "t": 1797637276,
    "card": false,
    "nocomp": true
   },
-  "1478395827130178": {
+  "2505891319900062": {
    "w": "macbook-air-m1-miami",
-   "p": 295.0,
-   "t": 1797608010,
+   "p": 325.0,
+   "t": 1797637276,
    "card": false,
    "nocomp": true
   },
-  "1268431538523005": {
+  "4136363916498826": {
+   "w": "macbook-air-m1-miami",
+   "p": 175.0,
+   "t": 1797637276,
+   "card": false,
+   "nocomp": true
+  },
+  "1482699140729739": {
    "w": "xbox-series-x-miami",
-   "p": 350.0,
-   "t": 1797608017,
+   "p": 400.0,
+   "t": 1797637283,
    "card": false,
    "nocomp": true
   },
   "1431688309027989": {
    "w": "xbox-series-x-miami",
    "p": 400.0,
-   "t": 1797608017,
+   "t": 1797637283,
    "card": false,
    "nocomp": true
   },
   "3547179388779062": {
    "w": "xbox-series-x-miami",
    "p": 450.0,
-   "t": 1797608017,
+   "t": 1797637283,
    "card": false,
    "nocomp": true
   }
  },
  "deals": {},
  "source_health": {
-  "scanned_at": 1797607995,
+  "scanned_at": 1797637258,
   "watches": 3,
   "ok": 3,
   "failed": 0,
   "zero_results": 0,
-  "parsed": 24,
+  "parsed": 23,
   "rejected_currency": 0,
   "stale": 0
  }
