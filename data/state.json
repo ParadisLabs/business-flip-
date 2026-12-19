@@ -6,86 +6,79 @@
   "blocked": false
  },
  "tg_offset": 0,
- "last_discovery_date": "2026-12-18",
+ "last_discovery_date": "2026-12-19",
  "last_discovery_by_watch": {
-  "playstation-5-miami": "2026-12-18",
-  "macbook-air-m1-miami": "2026-12-18",
-  "xbox-series-x-miami": "2026-12-18"
+  "playstation-5-miami": "2026-12-19",
+  "macbook-air-m1-miami": "2026-12-19",
+  "xbox-series-x-miami": "2026-12-19"
  },
- "last_comp_warning_date": "2026-12-18",
+ "last_comp_warning_date": "2026-12-19",
  "seen": {
-  "3035252713477032": {
-   "w": "playstation-5-miami",
-   "p": 450.0,
-   "t": 1797637269,
-   "card": false,
-   "nocomp": true
-  },
-  "1685925823135033": {
+  "1343961004612219": {
    "w": "playstation-5-miami",
    "p": 300.0,
-   "t": 1797637269,
-   "card": false,
-   "nocomp": true
-  },
-  "1714843080159567": {
-   "w": "playstation-5-miami",
-   "p": 375.0,
-   "t": 1797637269,
+   "t": 1797648052,
    "card": false,
    "nocomp": true
   },
   "2281317329111243": {
    "w": "macbook-air-m1-miami",
    "p": 200.0,
-   "t": 1797637276,
+   "t": 1797648059,
    "card": false,
    "nocomp": true
   },
   "2505891319900062": {
    "w": "macbook-air-m1-miami",
    "p": 325.0,
-   "t": 1797637276,
+   "t": 1797648059,
    "card": false,
    "nocomp": true
   },
   "4136363916498826": {
    "w": "macbook-air-m1-miami",
    "p": 175.0,
-   "t": 1797637276,
+   "t": 1797648059,
+   "card": false,
+   "nocomp": true
+  },
+  "1152702174155923": {
+   "w": "macbook-air-m1-miami",
+   "p": 300.0,
+   "t": 1797648059,
    "card": false,
    "nocomp": true
   },
   "1482699140729739": {
    "w": "xbox-series-x-miami",
    "p": 400.0,
-   "t": 1797637283,
+   "t": 1797648090,
    "card": false,
    "nocomp": true
   },
   "1431688309027989": {
    "w": "xbox-series-x-miami",
    "p": 400.0,
-   "t": 1797637283,
+   "t": 1797648090,
    "card": false,
    "nocomp": true
   },
   "3547179388779062": {
    "w": "xbox-series-x-miami",
    "p": 450.0,
-   "t": 1797637283,
+   "t": 1797648090,
    "card": false,
    "nocomp": true
   }
  },
  "deals": {},
  "source_health": {
-  "scanned_at": 1797637258,
+  "scanned_at": 1797648041,
   "watches": 3,
   "ok": 3,
   "failed": 0,
   "zero_results": 0,
-  "parsed": 23,
+  "parsed": 24,
   "rejected_currency": 0,
   "stale": 0
  }
